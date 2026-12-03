@@ -1,6 +1,6 @@
-# SentinelGRC
+# Master GRC
 
-SentinelGRC is a full-stack Governance, Risk, and Compliance (GRC) application scaffold. It combines a FastAPI/PostgreSQL backend with a Next.js frontend for building tenant-aware security and compliance workflows.
+Master GRC is a full-stack Governance, Risk, and Compliance (GRC) application scaffold. It combines a FastAPI/PostgreSQL backend with a Next.js frontend for building tenant-aware security and compliance workflows.
 
 > **Development status:** This repository is currently a local development scaffold. Production authentication, authorization, tenant isolation, and evidence security controls have not yet been fully implemented.
 
@@ -50,8 +50,8 @@ sudo -u postgres psql
 ```
 
 ```sql
-CREATE USER sentinel_user WITH PASSWORD 'CHANGE_THIS_LOCAL_PASSWORD';
-CREATE DATABASE sentinelgrc OWNER sentinel_user;
+CREATE USER master_grc_user WITH PASSWORD 'CHANGE_THIS_LOCAL_PASSWORD';
+CREATE DATABASE master_grc OWNER master_grc_user;
 \q
 ```
 
@@ -70,9 +70,9 @@ cp .env.example .env
 Update `backend/.env` with the development database credentials:
 
 ```dotenv
-APP_NAME=SentinelGRC API
+APP_NAME=Master GRC API
 APP_ENV=development
-DATABASE_URL=postgresql+psycopg://sentinel_user:CHANGE_THIS_LOCAL_PASSWORD@localhost:5432/sentinelgrc
+DATABASE_URL=postgresql+psycopg://master_grc_user:CHANGE_THIS_LOCAL_PASSWORD@localhost:5432/master_grc
 ```
 
 Start the API:
@@ -125,7 +125,7 @@ alembic upgrade head
 
 ## Security before production
 
-Before exposing SentinelGRC to production or onboarding customers, complete the requirements in [docs/SECURITY-GATES.md](docs/SECURITY-GATES.md), including:
+Before exposing Master GRC to production or onboarding customers, complete the requirements in [docs/SECURITY-GATES.md](docs/SECURITY-GATES.md), including:
 
 - Authentication and role-based authorization
 - Cross-tenant access prevention and PostgreSQL Row-Level Security
