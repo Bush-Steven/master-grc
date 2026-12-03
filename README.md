@@ -1,46 +1,63 @@
-# SentinelGRC — Kali Linux Phase 1
+# SentinelGRC
 
-This package prepares a local development environment and a minimal FastAPI/PostgreSQL connection test.
+SentinelGRC is a full-stack Governance, Risk, and Compliance (GRC) application scaffold. It combines a FastAPI/PostgreSQL backend with a Next.js frontend for building tenant-aware security and compliance workflows.
 
-## 1. Kali prerequisites
+> **Development status:** This repository is currently a local development scaffold. Production authentication, authorization, tenant isolation, and evidence security controls have not yet been fully implemented.
+
+## Technology
+
+- **Backend:** Python, FastAPI, SQLAlchemy, Alembic
+- **Database:** PostgreSQL
+- **Frontend:** Next.js, React, TypeScript, Tailwind CSS
+- **Integrations:** Supabase and OpenAI Agents SDK dependencies
+
+## Repository structure
+
+```text
+backend/       FastAPI application, configuration, migrations, and scripts
+frontend/      Next.js web application
+database/      PostgreSQL setup and database notes
+docs/          Architecture and security documentation
+```
+
+## Prerequisites
+
+- Python 3
+- Node.js and npm
+- PostgreSQL
+- Git
+
+For Kali Linux:
 
 ```bash
 sudo apt update
-sudo apt full-upgrade -y
-sudo apt install -y python3 python3-venv python3-pip nodejs npm postgresql postgresql-contrib git curl wget unzip build-essential
+sudo apt install -y python3 python3-venv python3-pip postgresql postgresql-contrib nodejs npm git curl
 ```
 
-Verify:
-```bash
-python3 --version
-node --version
-npm --version
-psql --version
-git --version
-```
+## Database setup
 
-## 2. Start PostgreSQL
+Start PostgreSQL:
 
 ```bash
 sudo systemctl enable --now postgresql
 sudo systemctl status postgresql
 ```
 
-Create a local development database and role:
+Create a development role and database:
+
 ```bash
 sudo -u postgres psql
 ```
 
-At the `postgres=#` prompt:
 ```sql
 CREATE USER sentinel_user WITH PASSWORD 'CHANGE_THIS_LOCAL_PASSWORD';
 CREATE DATABASE sentinelgrc OWNER sentinel_user;
 \q
 ```
 
-Use a unique local password. Do not reuse it elsewhere or commit it to Git.
+Use a unique local password and never commit it to source control.
 
-## 3. Configure the backend
+## Backend setup
 
 ```bash
 cd backend
@@ -50,29 +67,82 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Edit `.env` and replace the local database password.
+Update `backend/.env` with the development database credentials:
 
-## 4. Run the API
+```dotenv
+APP_NAME=SentinelGRC API
+APP_ENV=development
+DATABASE_URL=postgresql+psycopg://sentinel_user:CHANGE_THIS_LOCAL_PASSWORD@localhost:5432/sentinelgrc
+```
+
+Start the API:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Open:
+Available endpoints typically include:
+
 - http://127.0.0.1:8000/health
 - http://127.0.0.1:8000/health/database
 - http://127.0.0.1:8000/docs
 
-## 5. Frontend scaffold
+Run database migrations when migrations are available:
 
-In another terminal, from the project root:
 ```bash
-npx create-next-app@latest frontend --typescript --tailwind --eslint --app --src-dir --import-alias "@/*"
+alembic upgrade head
+```
+
+## Frontend setup
+
+From the repository root:
+
+```bash
 cd frontend
+npm install
 npm run dev
 ```
 
 Open http://localhost:3000.
 
-## Important
-This phase is local development only. The database health endpoint is not a substitute for authentication. Do not expose this API to the internet or use real customer data yet. Authentication, tenant authorization, RLS, migrations, secure evidence handling and production configuration are later required phases.
+## Available scripts
+
+### Frontend
+
+```bash
+npm run dev    # Start the development server
+npm run build  # Create a production build
+npm run start  # Run the production build
+npm run lint   # Run ESLint
+```
+
+### Backend
+
+```bash
+uvicorn app.main:app --reload
+alembic upgrade head
+```
+
+## Security before production
+
+Before exposing SentinelGRC to production or onboarding customers, complete the requirements in [docs/SECURITY-GATES.md](docs/SECURITY-GATES.md), including:
+
+- Authentication and role-based authorization
+- Cross-tenant access prevention and PostgreSQL Row-Level Security
+- Private evidence storage with short-lived signed URLs
+- Upload validation and malware scanning
+- Append-only audit events
+- Secure secret management and HTTPS configuration
+- Backup restoration testing
+- Independent security review
+
+## Contributing
+
+1. Create a feature branch.
+2. Keep credentials and secrets out of commits.
+3. Run backend and frontend checks before submitting changes.
+4. Add tests for authentication, authorization, and tenant isolation behavior.
+
+## License
+
+No license has been specified for this repository.
